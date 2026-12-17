@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Детская доза",
+  "short_name": "Детская доза",
+  "description": "Справочный расчёт дозы препарата по весу ребёнка.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f5ef",
+  "theme_color": "#f3f5ef",
+  "icons": [
+    { "src": "./icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
