@@ -51,8 +51,11 @@ select {
 .input-unit span { position: absolute; right: 12px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
 :focus-visible { outline: 2px solid #287964; outline-offset: 2px; }
 .medicine-row { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 8px; align-items: end; }
+.dose-settings { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; margin-top: 12px; }
+#interval { padding-right: 32px; }
 
 button { cursor: pointer; min-height: 44px; padding: 6px 12px; background: #f8faf7; border: 1px solid var(--border); border-radius: 10px; }
+button:disabled { cursor: default; opacity: .6; }
 .icon-button { min-width: 44px; padding: 0; font-size: 1.3rem; }
 .medicine-row .icon-button { min-height: 46px; color: var(--muted); }
 .add {
@@ -82,6 +85,24 @@ button { cursor: pointer; min-height: 44px; padding: 6px 12px; background: #f8fa
   overflow-wrap: anywhere;
 }
 #mass { color: #d4eee1; font-weight: 550; overflow-wrap: anywhere; }
+#intake-status, #intake-list { list-style: none; margin: 0; padding: 0; }
+#intake-status { display: grid; gap: 6px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #ffffff36; font-size: .83rem; }
+#intake-status span { display: block; color: #d4eee1; }
+.intake-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.intake-actions button { background: #f6f9f2; color: #124a3d; }
+.intake-actions #record { flex: 1; }
+.intake-actions #record:not(.warning) span { display: none; }
+.intake-actions #record.warning { background: #ffd794; color: #48270e; }
+#history { margin-top: 12px; }
+.history-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.history-heading h2 { font-size: 1.05rem; }
+#toggle-history { color: var(--green); font-size: .85rem; }
+#history-totals { margin-top: 4px; color: var(--muted); font-size: .85rem; }
+#intake-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--border); }
+#intake-list li div { min-width: 0; overflow-wrap: anywhere; }
+#intake-list strong, #intake-list span, #intake-list time { display: block; }
+#intake-list span, #intake-list time { color: var(--muted); font-size: .82rem; }
+#intake-list button { flex-shrink: 0; }
 .error { margin: 5px 0; color: #783723; font-size: .82rem; }
 footer { color: var(--muted); margin: 14px 3px 0; text-align: center; font-size: .76rem; }
 

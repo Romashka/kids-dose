@@ -1,6 +1,6 @@
 export const substances = {
-  ibuprofen: { name: 'Ибупрофен', mgPerKg: 10 },
-  paracetamol: { name: 'Парацетамол', mgPerKg: 15 },
+  ibuprofen: { name: 'Ибупрофен', mgPerKg: 10, intervalHours: 6 },
+  paracetamol: { name: 'Парацетамол', mgPerKg: 15, intervalHours: 4 },
 };
 
 export function decimal(input) {

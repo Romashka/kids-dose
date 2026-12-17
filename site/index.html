@@ -35,21 +35,49 @@
           <button id="remove" type="button" class="icon-button" aria-label="Удалить препарат" title="Удалить препарат">×</button>
         </div>
 
-        <label id="rate-label" for="rate"></label>
-        <div class="input-unit">
-          <input id="rate" inputmode="decimal" maxlength="13" autocomplete="off" aria-describedby="rate-unit" aria-errormessage="rate-error">
-          <span id="rate-unit">мг/кг</span>
+        <div class="dose-settings">
+          <div>
+            <label id="rate-label" for="rate"></label>
+            <div class="input-unit">
+              <input id="rate" inputmode="decimal" maxlength="13" autocomplete="off" aria-describedby="rate-unit" aria-errormessage="rate-error">
+              <span id="rate-unit">мг/кг</span>
+            </div>
+            <p id="rate-error" class="error" hidden>Введите дозу больше нуля.</p>
+          </div>
+          <div>
+            <label for="interval">Интервал</label>
+            <div class="input-unit">
+              <input id="interval" inputmode="decimal" maxlength="13" autocomplete="off" aria-describedby="interval-unit" aria-errormessage="interval-error">
+              <span id="interval-unit">ч</span>
+            </div>
+            <p id="interval-error" class="error" hidden>Введите интервал больше нуля.</p>
+          </div>
         </div>
-        <p id="rate-error" class="error" hidden>Введите дозу больше нуля.</p>
       </div>
 
-      <section id="result" class="result" aria-live="polite" aria-atomic="true" hidden>
-        <h2>Разовая доза</h2>
-        <output id="volume" for="weight medicine rate"></output>
-        <p id="mass"></p>
+      <section id="result" class="result" aria-labelledby="dose-title" hidden>
+        <ul id="intake-status" aria-label="Последние приёмы"></ul>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="dose-title">Разовая доза</h2>
+          <output id="volume" for="weight medicine rate"></output>
+          <p id="mass"></p>
+        </div>
+        <div class="intake-actions">
+          <button id="edit-time" type="button" aria-label="Изменить время приёма">Сейчас</button>
+          <button id="record" type="button" class="primary"><span aria-hidden="true">⚠</span> Отметить приём</button>
+        </div>
       </section>
 
       <button id="add" type="button" class="add"><span aria-hidden="true">+</span> Добавить препарат</button>
+    </section>
+
+    <section id="history" class="card" aria-labelledby="history-title" hidden>
+      <div class="history-heading">
+        <h2 id="history-title">История</h2>
+        <button id="toggle-history" type="button" aria-controls="intake-list" hidden>Показать всё</button>
+      </div>
+      <p id="history-totals"></p>
+      <ul id="intake-list"></ul>
     </section>
 
     <section id="editor" class="card fields" aria-labelledby="editor-heading" hidden>
@@ -86,6 +114,19 @@
     <form method="dialog" class="actions">
       <button type="submit">Отмена</button>
       <button id="confirm-delete" type="button" class="danger">Удалить</button>
+    </form>
+  </dialog>
+
+  <dialog id="time-dialog" aria-labelledby="time-title">
+    <h2 id="time-title">Время приёма</h2>
+    <form id="time-form" method="dialog" novalidate>
+      <input id="intake-time" type="datetime-local" aria-labelledby="time-title" aria-errormessage="time-error" required>
+      <p id="time-error" class="error" hidden>Укажите время приёма до текущего момента или сейчас.</p>
+      <div class="actions">
+        <button id="reset-time" type="button">Сейчас</button>
+        <button id="save-time" type="submit" class="primary">Готово</button>
+        <button id="cancel-time" type="submit">Отмена</button>
+      </div>
     </form>
   </dialog>
 </body>

@@ -7,6 +7,7 @@ const assets = [
   './style.css',
   './app.mjs',
   './dose.mjs',
+  './intake.mjs',
   './app.webmanifest',
   './icons/app-192.png',
   './icons/app-512.png',
