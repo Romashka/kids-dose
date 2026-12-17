@@ -1,168 +1,155 @@
-import { calculate, decimal, validCustom } from './dose.mjs';
-import { medicines } from './medicines.mjs';
+import { calculate, decimal, positive, substances } from './dose.mjs';
 
 const byId = id => document.getElementById(id);
-const storageKey = 'kids-dose.custom.v1';
-const weight = byId('weight');
-const medicine = byId('medicine');
-const formulation = byId('formulation');
+const storageKey = 'kids-dose.calculator.v1';
 const editor = byId('editor');
 const drugForm = byId('drug-form');
 const deleteDialog = byId('delete-dialog');
-const customGroup = 'Свой препарат';
-const number = new Intl.NumberFormat('ru', { maximumSignificantDigits: 10 });
-const format = value => number.format(value);
-const range = (min, max) => min === max ? format(min) : `${format(min)}–${format(max)}`;
-const amount = (ml, mg) => `${format(ml)} мл · ${format(mg)} мг`;
+const medicine = byId('medicine');
+const substance = byId('substance');
+const weight = byId('weight');
+const rate = byId('rate');
+const number = new Intl.NumberFormat('ru', { maximumSignificantDigits: 12 });
 
-function readCustom() {
+function load() {
+  let saved;
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKey));
-    if (Array.isArray(stored)) {
-      return stored.filter(drug => validCustom(drug) && typeof drug.id === 'string' && drug.id.startsWith('custom-'));
-    }
+    saved = JSON.parse(localStorage.getItem(storageKey));
   } catch {
-    // Keep the built-in calculator available when storage is disabled.
+    saved = null;
   }
-  return [];
-}
 
-let custom = readCustom();
-let active;
-let editingId;
-
-function updateOptions(group = medicine.value, selected) {
-  const customOption = [...medicine.options].find(option => option.value === customGroup);
-  if (custom.length && !customOption) medicine.add(new Option(customGroup));
-  if (!custom.length && customOption) customOption.remove();
-  medicine.value = group;
-  const entries = group === customGroup ? custom : medicines.filter(drug => drug.group === group);
-  formulation.replaceChildren(...entries.map(drug => {
-    const strength = `${format(drug.mg)} мг / ${format(drug.ml)} мл`;
-    return new Option(`${strength} · ${drug.name}`, drug.id);
+  const medicines = Array.isArray(saved?.medicines) ? saved.medicines.filter(drug =>
+    drug && typeof drug.id === 'string' && typeof drug.name === 'string'
+    && Object.hasOwn(substances, drug.substance) && positive(drug.concentration),
+  ) : [];
+  const rates = Object.fromEntries(Object.entries(substances).map(([id, info]) => {
+    const savedRate = saved?.rates?.[id];
+    return [id, positive(savedRate) ? savedRate : info.mgPerKg];
   }));
-  if (selected) formulation.value = selected;
-  selectForm();
+  return {
+    medicines, rates,
+    weight: positive(saved?.weight) ? saved.weight : null,
+    selected: medicines.some(drug => drug.id === saved?.selected) ? saved.selected : medicines[0]?.id,
+  };
 }
 
-function selectForm() {
-  active = [...medicines, ...custom].find(drug => drug.id === formulation.value);
-  byId('manage').hidden = Boolean(active.leaflet);
-  byId('form-summary').hidden = !active.leaflet;
-  byId('form-name').textContent = active.form ? active.form[0].toUpperCase() + active.form.slice(1) : '';
-  byId('leaflet-button').setAttribute('aria-label', `Инструкция. ${active.name}`);
-  byId('form-age').textContent = active.ages ?? '';
-  byId('formulation-label').textContent = active.leaflet ? 'Форма и концентрация' : 'Название и концентрация';
-  renderDose();
-}
+const state = load();
+weight.value = state.weight === null ? '' : String(state.weight).replace('.', ',');
+substance.add(new Option('Выберите вещество', ''));
+for (const [id, info] of Object.entries(substances)) substance.add(new Option(info.name, id));
 
-function renderDose() {
-  const raw = weight.value.trim();
-  const kg = decimal(raw);
-  const invalid = raw !== '' && !(kg > 0);
-  byId('weight-error').hidden = !invalid;
-  weight.setAttribute('aria-invalid', String(invalid));
-  const result = calculate(kg, active);
-  const warnings = [];
-  if (result?.outsideWeight) {
-    warnings.push(`Вес вне диапазона инструкции (${range(result.weightMin, result.weightMax)} кг, возраст ${active.ages}).`);
-  } else if (result && active.bands && !result.leaflet) {
-    warnings.push('Этот вес между строками таблицы инструкции. Сверьте дозу с врачом.');
-  }
-  if (result?.capExceeded) {
-    const cap = active.leaflet ? 'Предел разовой дозы для взрослых' : 'Заданный предел разовой дозы';
-    warnings.push(`Расчёт превышает предел. ${cap} — ${format(active.maxSingleMg)} мг.`);
-  }
-  if (result?.incompatible) warnings.push('Разовый предел ниже минимальной дозы по весу.');
-  if (result?.leaflet?.restriction) warnings.push(result.leaflet.restriction);
-  byId('warning').textContent = warnings.join(' ');
-  byId('warning').hidden = warnings.length === 0;
-  byId('result').hidden = !result || result.outsideWeight || result.incompatible || Boolean(result.leaflet?.restriction);
-  if (byId('result').hidden) return;
-
-  byId('norm').textContent = `${range(active.minMgKg, active.maxMgKg)} мг/кг`;
-  const exact = range(result.minMl, result.maxMl);
-  byId('volume').textContent = `${result.rounded ? range(...result.rounded) : exact} мл`;
-  byId('mass').textContent = `${range(result.minMg, result.maxMg)} мг · расчёт ${exact} мл`;
-  byId('volume').title = result.rounded ? 'Округление внутрь диапазона до шага 0,5 мл' : 'Расчётный объём';
-  byId('dose-title').textContent = active.leaflet ? 'Разовая доза по весу' : 'Разовая доза';
-  byId('interval').textContent = `${range(active.minHours, active.maxHours)} ч`;
-  byId('max-doses').textContent = `до ${format(result.maxDoses)}`;
-  byId('max-daily').textContent = amount(result.dailyMl, result.dailyMg);
-  byId('label-result').hidden = !result.leaflet;
-  if (result.leaflet) {
-    const { singleMl, singleMg, dailyMl, dailyMg, count, age } = result.leaflet;
-    byId('label-heading').textContent = `Дозы по инструкции · ${age}`;
-    byId('label-dose').textContent = amount(singleMl, singleMg);
-    byId('label-daily').textContent = `${amount(dailyMl, dailyMg)} · до ${count} пр.`;
-  }
-}
-
-function openEditor(drug) {
-  editingId = drug?.id;
-  drugForm.reset();
-  byId('editor-error').hidden = true;
-  byId('editor-title').textContent = editingId ? 'Редактировать препарат' : 'Свой препарат';
-  if (drug) {
-    for (const input of drugForm.querySelectorAll('input')) input.value = drug[input.name];
-  }
-  editor.showModal();
-}
-
-function saveCustom(entries, errorId) {
-  const error = byId(errorId);
+function persist() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(entries));
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    byId('storage-error').hidden = true;
   } catch {
-    error.textContent = 'Хранилище браузера недоступно.';
-    error.hidden = false;
-    return false;
+    byId('storage-error').hidden = false;
   }
-  custom = entries;
-  return true;
 }
 
-weight.addEventListener('input', renderDose);
-medicine.addEventListener('change', () => updateOptions());
-formulation.addEventListener('change', selectForm);
-byId('leaflet-button').addEventListener('click', () => {
-  byId('source-name').textContent = active.name;
-  byId('source-link').href = active.leaflet;
-  byId('source-dialog').showModal();
+function selectedMedicine() {
+  return state.medicines.find(drug => drug.id === state.selected);
+}
+
+function showEditor(focus = false) {
+  byId('calculator').hidden = true;
+  byId('cancel').hidden = state.medicines.length === 0;
+  byId('editor-error').hidden = true;
+  drugForm.reset();
+  editor.hidden = false;
+  if (focus) byId('name').focus();
+}
+
+function showCalculator(focus) {
+  editor.hidden = true;
+  byId('calculator').hidden = false;
+  medicine.replaceChildren(...state.medicines.map(drug =>
+    new Option(`${drug.name} · ${number.format(drug.concentration)} мг/мл`, drug.id),
+  ));
+  medicine.value = state.selected;
+  selectMedicine();
+  if (focus) focus.focus();
+}
+
+function selectMedicine() {
+  const drug = selectedMedicine();
+  byId('rate-label').textContent = substances[drug.substance].name;
+  rate.value = String(state.rates[drug.substance]).replace('.', ',');
+  render();
+}
+
+function showInputError(input, errorId, invalid) {
+  input.setAttribute('aria-invalid', String(invalid));
+  byId(errorId).hidden = !invalid;
+}
+
+function render() {
+  const massKg = decimal(weight.value);
+  const mgPerKg = decimal(rate.value);
+  showInputError(weight, 'weight-error', weight.value.trim() !== '' && !positive(massKg));
+  showInputError(rate, 'rate-error', !positive(mgPerKg));
+  const dose = calculate(massKg, mgPerKg, selectedMedicine()?.concentration);
+  byId('result').hidden = !dose;
+  if (!dose) return;
+
+  const prefix = dose.ml === dose.exactMl ? '' : '≈ ';
+  byId('volume').textContent = dose.ml === 0 ? '< 0,1 мл' : `${prefix}${number.format(dose.ml)} мл`;
+  byId('mass').textContent = `${number.format(dose.mg)} мг`;
+}
+
+weight.addEventListener('input', () => {
+  const value = decimal(weight.value);
+  if (positive(value) || weight.value.trim() === '') {
+    state.weight = positive(value) ? value : null;
+    persist();
+  }
+  render();
 });
-byId('add').addEventListener('click', () => openEditor());
-byId('edit').addEventListener('click', () => openEditor(active));
-byId('close-editor').addEventListener('click', () => editor.close());
+rate.addEventListener('input', () => {
+  const value = decimal(rate.value);
+  if (positive(value)) {
+    state.rates[selectedMedicine().substance] = value;
+    persist();
+  }
+  render();
+});
+medicine.addEventListener('change', () => {
+  state.selected = medicine.value;
+  persist();
+  selectMedicine();
+});
+
+byId('add').addEventListener('click', () => showEditor(true));
+byId('cancel').addEventListener('click', () => showCalculator(byId('add')));
 drugForm.addEventListener('submit', event => {
   event.preventDefault();
-  const data = new FormData(drugForm);
-  const name = data.get('name').trim();
-  data.delete('name');
-  const fields = Object.fromEntries([...data].map(([key, value]) => [key, decimal(value)]));
-  const drug = { ...fields, name, id: editingId ?? `custom-${crypto.randomUUID()}` };
-  if (!validCustom(drug)) {
-    const error = byId('editor-error');
-    error.textContent = 'Введите положительные значения. Проверьте порядок границ, суточный предел, интервал до 24 ч и целое число приёмов (1–24).';
-    error.hidden = false;
+  const name = byId('name').value.trim();
+  const concentration = decimal(byId('concentration').value);
+  if (!name || !positive(concentration) || !Object.hasOwn(substances, substance.value)) {
+    byId('editor-error').textContent = 'Укажите название, вещество и концентрацию больше нуля.';
+    byId('editor-error').hidden = false;
     return;
   }
-  const entries = editingId ? custom.map(entry => entry.id === editingId ? drug : entry) : [...custom, drug];
-  if (!saveCustom(entries, 'editor-error')) return;
-  editor.close();
-  updateOptions(customGroup, drug.id);
-  formulation.focus();
+  const id = crypto.randomUUID();
+  state.medicines.push({ id, name, substance: substance.value, concentration });
+  state.selected = id;
+  persist();
+  showCalculator(positive(state.weight) ? medicine : weight);
 });
 
 byId('remove').addEventListener('click', () => {
-  byId('delete-name').textContent = active.name;
-  byId('delete-error').hidden = true;
+  byId('delete-name').textContent = selectedMedicine().name;
   deleteDialog.showModal();
 });
 byId('confirm-delete').addEventListener('click', () => {
-  if (!saveCustom(custom.filter(drug => drug.id !== active.id), 'delete-error')) return;
+  const index = state.medicines.findIndex(drug => drug.id === state.selected);
+  state.medicines.splice(index, 1);
+  state.selected = state.medicines[Math.min(index, state.medicines.length - 1)]?.id;
+  persist();
   deleteDialog.close();
-  updateOptions(custom.length ? customGroup : medicine.options[0].value);
-  formulation.focus();
+  if (state.medicines.length) showCalculator(medicine);
+  else showEditor(true);
 });
 
 const install = byId('install');
@@ -181,7 +168,9 @@ install.addEventListener('click', async () => {
 });
 window.addEventListener('appinstalled', () => { install.hidden = true; });
 
-updateOptions();
+if (state.medicines.length) showCalculator();
+else showEditor();
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => console.error(error));
 }

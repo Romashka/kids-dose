@@ -20,123 +20,70 @@
       <button id="install" type="button" class="icon-button" aria-label="Установить приложение" title="Установить приложение" hidden>↓</button>
     </header>
 
-    <section class="controls card" aria-label="Параметры расчёта">
-      <label for="weight">Вес ребёнка</label>
-      <div class="weight-field">
-        <input id="weight" inputmode="decimal" type="text" maxlength="13" autocomplete="off"
-               aria-describedby="weight-error" placeholder="0">
-        <span aria-hidden="true">кг</span>
-      </div>
-      <p id="weight-error" class="field-error" hidden>Введите вес больше нуля в килограммах.</p>
-
-      <label for="medicine">Препарат</label>
-      <select id="medicine">
-        <option value="Ибупрофен">Ибупрофен</option>
-        <option value="Парацетамол">Парацетамол</option>
-      </select>
-
-      <label for="formulation" id="formulation-label">Форма и концентрация</label>
-      <select id="formulation"></select>
-      <div id="form-summary" class="form-summary">
-        <button id="leaflet-button" type="button" class="text-button" title="Открыть сведения об инструкции">
-          <span id="form-name"></span><span class="arrow" aria-hidden="true">↗</span>
-        </button>
-        <span id="form-age"></span>
-      </div>
-
-      <div class="custom-actions">
-        <button id="add" type="button" class="text-button"><span class="plus" aria-hidden="true">+</span> Свой препарат</button>
-        <div id="manage" hidden>
-          <button id="edit" type="button" class="icon-button" title="Редактировать" aria-label="Редактировать">✎</button>
-          <button id="remove" type="button" class="icon-button" title="Удалить" aria-label="Удалить">×</button>
+    <section id="calculator" hidden aria-label="Калькулятор">
+      <div class="card fields">
+        <label for="weight">Вес ребёнка</label>
+        <div class="input-unit">
+          <input id="weight" inputmode="decimal" maxlength="13" autocomplete="off" aria-describedby="weight-unit" aria-errormessage="weight-error">
+          <span id="weight-unit">кг</span>
         </div>
+        <p id="weight-error" class="error" hidden>Введите вес больше нуля.</p>
+
+        <label for="medicine">Препарат</label>
+        <div class="medicine-row">
+          <select id="medicine"></select>
+          <button id="remove" type="button" class="icon-button" aria-label="Удалить препарат" title="Удалить препарат">×</button>
+        </div>
+
+        <label id="rate-label" for="rate"></label>
+        <div class="input-unit">
+          <input id="rate" inputmode="decimal" maxlength="13" autocomplete="off" aria-describedby="rate-unit" aria-errormessage="rate-error">
+          <span id="rate-unit">мг/кг</span>
+        </div>
+        <p id="rate-error" class="error" hidden>Введите дозу больше нуля.</p>
       </div>
+
+      <section id="result" class="result" aria-live="polite" aria-atomic="true" hidden>
+        <h2>Разовая доза</h2>
+        <output id="volume" for="weight medicine rate"></output>
+        <p id="mass"></p>
+      </section>
+
+      <button id="add" type="button" class="add"><span aria-hidden="true">+</span> Добавить препарат</button>
     </section>
 
-    <div id="output" aria-live="polite" aria-atomic="true">
-      <p id="warning" class="warning" hidden></p>
-      <section id="result" class="card result" hidden>
-        <div class="dose">
-          <div class="dose-heading">
-            <h2 id="dose-title">Разовая доза по весу</h2>
-            <span id="norm"></span>
-          </div>
-          <p id="volume" class="volume"></p>
-          <p id="mass" class="mass"></p>
+    <section id="editor" class="card fields" aria-labelledby="editor-heading" hidden>
+      <h2 id="editor-heading">Добавить препарат</h2>
+      <form id="drug-form" autocomplete="off">
+        <label for="name">Название</label>
+        <input id="name" name="name" maxlength="64" required>
+
+        <label for="substance">Действующее вещество</label>
+        <select id="substance" name="substance" required></select>
+
+        <label for="concentration">Концентрация</label>
+        <div class="input-unit">
+          <input id="concentration" name="concentration" inputmode="decimal" maxlength="13" required aria-describedby="concentration-unit">
+          <span id="concentration-unit">мг/мл</span>
         </div>
+        <p id="editor-error" class="error" role="alert" hidden></p>
 
-        <dl class="limits">
-          <div><dt>Между приёмами</dt><dd id="interval"></dd></div>
-          <div><dt>Приёмов за 24 ч</dt><dd id="max-doses"></dd></div>
-          <div><dt>Предел за 24 ч по весу</dt><dd id="max-daily"></dd></div>
-        </dl>
-
-        <div id="label-result" class="leaflet-result" hidden>
-          <h3 id="label-heading">По инструкции</h3>
-          <dl>
-            <div><dt>Разовая доза</dt><dd id="label-dose"></dd></div>
-            <div><dt>Предел за 24 ч</dt><dd id="label-daily"></dd></div>
-          </dl>
+        <div class="actions">
+          <button id="cancel" type="button">Отмена</button>
+          <button type="submit" class="primary">Сохранить</button>
         </div>
-      </section>
-    </div>
+      </form>
+    </section>
 
-    <footer>Справочный расчёт. Сверяйтесь с инструкцией и врачом.</footer>
-    <noscript><p class="warning">Для расчёта требуется JavaScript.</p></noscript>
+    <p id="storage-error" class="error" role="alert" hidden>Хранилище браузера недоступно.</p>
+    <footer>Справочный расчёт, сверяйтесь с инструкцией и врачом.</footer>
+    <noscript><p class="error">Для расчёта требуется JavaScript.</p></noscript>
   </main>
-
-  <dialog id="source-dialog" aria-labelledby="source-title">
-    <div class="dialog-heading">
-      <h2 id="source-title">Инструкция</h2>
-      <form method="dialog"><button class="icon-button" aria-label="Закрыть" title="Закрыть">×</button></form>
-    </div>
-    <p id="source-name"></p>
-    <a id="source-link" target="_blank" rel="noopener noreferrer">Открыть инструкцию ↗</a>
-  </dialog>
-
-  <dialog id="editor" aria-labelledby="editor-title">
-    <div class="dialog-heading">
-      <h2 id="editor-title">Свой препарат</h2>
-      <button id="close-editor" type="button" class="icon-button" aria-label="Закрыть" title="Закрыть">×</button>
-    </div>
-    <form id="drug-form" autocomplete="off">
-      <label for="name">Название</label>
-      <input id="name" name="name" required maxlength="64">
-
-      <fieldset>
-        <legend>Концентрация</legend>
-        <div class="pair">
-          <label>Масса, мг<input name="mg" inputmode="decimal" maxlength="13" required></label>
-          <label>Объём, мл<input name="ml" inputmode="decimal" maxlength="13" value="1" required></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Разовая доза, мг/кг</legend>
-        <div class="pair">
-          <label>От<input name="minMgKg" inputmode="decimal" maxlength="13" required></label>
-          <label>До<input name="maxMgKg" inputmode="decimal" maxlength="13" required></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Интервал, ч</legend>
-        <div class="pair">
-          <label>От<input name="minHours" inputmode="decimal" maxlength="13" required></label>
-          <label>До<input name="maxHours" inputmode="decimal" maxlength="13" required></label>
-        </div>
-      </fieldset>
-      <label>Предел за 24 ч, мг/кг<input name="maxDailyMgKg" inputmode="decimal" maxlength="13" required></label>
-      <label>Предел за один приём, мг<input name="maxSingleMg" inputmode="decimal" maxlength="13" required></label>
-      <label>Макс. приёмов за 24 ч<input name="maxDoses" inputmode="numeric" maxlength="2" required></label>
-      <p id="editor-error" class="field-error" role="alert" hidden></p>
-      <button type="submit" class="primary">Сохранить</button>
-    </form>
-  </dialog>
 
   <dialog id="delete-dialog" aria-labelledby="delete-title">
     <h2 id="delete-title">Удалить препарат?</h2>
     <p id="delete-name"></p>
-    <p id="delete-error" class="field-error" role="alert" hidden></p>
-    <form method="dialog" class="delete-actions">
+    <form method="dialog" class="actions">
       <button type="submit">Отмена</button>
       <button id="confirm-delete" type="button" class="danger">Удалить</button>
     </form>
