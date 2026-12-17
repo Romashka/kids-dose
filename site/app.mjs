@@ -186,7 +186,6 @@ function renderIntakeStatus(now = Date.now()) {
   const warning = hasShortInterval(entries, drug.substance, time, state.intervals[drug.substance]);
   record.disabled = !positive(decimal(interval.value)) || time > now;
   record.classList.toggle('warning', warning);
-  record.textContent = warning ? '⚠ Дали' : 'Дали';
 }
 
 function renderHistory(now = Date.now()) {
@@ -295,7 +294,7 @@ record.addEventListener('click', () => {
   if (!dose || !positive(hours) || time > now) return;
   entries = loadIntakes();
   if (hasShortInterval(entries, drug.substance, time, hours)
-    && !window.confirm(`${substances[drug.substance].name}: интервал меньше ${number.format(hours)} ч. Записать приём?`)) return;
+    && !window.confirm(`${substances[drug.substance].name}: интервал меньше ${number.format(hours)} ч. Отметить приём?`)) return;
 
   // Use the measurable volume shown in the result and its corresponding mass.
   const ml = dose.ml || dose.exactMl;

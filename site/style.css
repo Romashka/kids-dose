@@ -91,6 +91,7 @@ button:disabled { cursor: default; opacity: .6; }
 .intake-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .intake-actions button { background: #f6f9f2; color: #124a3d; }
 .intake-actions #record { flex: 1; }
+.intake-actions #record:not(.warning) span { display: none; }
 .intake-actions #record.warning { background: #ffd794; color: #48270e; }
 #history { margin-top: 12px; }
 .history-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
