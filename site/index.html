@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5ef">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Детская доза</title>
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch.png">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <img src="./icons/app-192.png" width="38" height="38" alt="">
+      <h1>Детская доза</h1>
+      <button id="install" type="button" class="icon-button" aria-label="Установить приложение" title="Установить приложение" hidden>↓</button>
+    </header>
+
+    <section id="calculator" hidden aria-label="Калькулятор">
+      <div class="card fields">
+        <label for="weight">Вес ребёнка</label>
+        <div class="input-unit">
+          <input id="weight" inputmode="decimal" maxlength="13" autocomplete="off" aria-describedby="weight-unit" aria-errormessage="weight-error">
+          <span id="weight-unit">кг</span>
+        </div>
+        <p id="weight-error" class="error" hidden>Введите вес больше нуля.</p>
+
+        <label for="medicine">Препарат</label>
+        <div class="medicine-row">
+          <select id="medicine"></select>
+          <button id="remove" type="button" class="icon-button" aria-label="Удалить препарат" title="Удалить препарат">×</button>
+        </div>
+
+        <label id="rate-label" for="rate"></label>
+        <div class="input-unit">
+          <input id="rate" inputmode="decimal" maxlength="13" autocomplete="off" aria-describedby="rate-unit" aria-errormessage="rate-error">
+          <span id="rate-unit">мг/кг</span>
+        </div>
+        <p id="rate-error" class="error" hidden>Введите дозу больше нуля.</p>
+      </div>
+
+      <section id="result" class="result" aria-live="polite" aria-atomic="true" hidden>
+        <h2>Разовая доза</h2>
+        <output id="volume" for="weight medicine rate"></output>
+        <p id="mass"></p>
+      </section>
+
+      <button id="add" type="button" class="add"><span aria-hidden="true">+</span> Добавить препарат</button>
+    </section>
+
+    <section id="editor" class="card fields" aria-labelledby="editor-heading" hidden>
+      <h2 id="editor-heading">Добавить препарат</h2>
+      <form id="drug-form" autocomplete="off">
+        <label for="name">Название</label>
+        <input id="name" name="name" maxlength="64" required>
+
+        <label for="substance">Действующее вещество</label>
+        <select id="substance" name="substance" required></select>
+
+        <label for="concentration">Концентрация</label>
+        <div class="input-unit">
+          <input id="concentration" name="concentration" inputmode="decimal" maxlength="13" required aria-describedby="concentration-unit">
+          <span id="concentration-unit">мг/мл</span>
+        </div>
+        <p id="editor-error" class="error" role="alert" hidden></p>
+
+        <div class="actions">
+          <button id="cancel" type="button">Отмена</button>
+          <button type="submit" class="primary">Сохранить</button>
+        </div>
+      </form>
+    </section>
+
+    <p id="storage-error" class="error" role="alert" hidden>Хранилище браузера недоступно.</p>
+    <footer>Справочный расчёт, сверяйтесь с инструкцией и врачом.</footer>
+    <noscript><p class="error">Для расчёта требуется JavaScript.</p></noscript>
+  </main>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title">Удалить препарат?</h2>
+    <p id="delete-name"></p>
+    <form method="dialog" class="actions">
+      <button type="submit">Отмена</button>
+      <button id="confirm-delete" type="button" class="danger">Удалить</button>
+    </form>
+  </dialog>
+</body>
+</html>
